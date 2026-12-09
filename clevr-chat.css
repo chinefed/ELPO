@@ -1,0 +1,855 @@
+/* CLEVR frame, encoder selection, and input scene. */
+.clevr-demo {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.clevr-model-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.15rem;
+  padding: 0 19px;
+  border-bottom: 1px solid var(--line);
+  background: #f9faf7;
+}
+.clevr-model-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .85rem;
+}
+.clevr-size-control {
+  border-left: 1px solid var(--line);
+  padding-left: 1.15rem;
+}
+.clevr-model-architecture {
+  color: var(--muted);
+  font-size: .84rem;
+}
+.clevr-model-picker .clevr-model-architecture {
+  margin-left: auto;
+}
+.clevr-model-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.clevr-model-options button {
+  min-height: 42px;
+  padding: 5px 1px 3px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: .91rem;
+  font-weight: 550;
+}
+.clevr-model-options button:hover:not(:disabled) {
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+.clevr-model-options button[aria-pressed=true] {
+  color: var(--ink);
+  font-weight: 720;
+  border-bottom-color: var(--ink);
+}
+.clevr-model-options .clevr-model-unavailable {
+  color: #777d73;
+  font-weight: 400;
+}
+.clevr-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.clevr-gallery button {
+  width: min(82px, calc((100% - 21px) / 4));
+  padding: 2px;
+  border: 2px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+}
+.clevr-gallery button:hover {
+  border-color: #859186;
+}
+.clevr-gallery button[aria-pressed=true] {
+  border-color: var(--source);
+}
+.clevr-gallery img {
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+.clevr-panel {
+  min-width: 0;
+  padding: clamp(13px, 1.7vw, 20px);
+}
+.clevr-panel h4 {
+  margin: 0 0 10px;
+  font-size: .95rem;
+}
+.clevr-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.clevr-stage img {
+  width: 100%;
+  height: auto;
+}
+.clevr-stage svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.clevr-object {
+  stroke: transparent;
+  fill: transparent;
+  cursor: pointer;
+  stroke-width: 3.5;
+  vector-effect: non-scaling-stroke;
+}
+.clevr-object:hover {
+  stroke: white;
+}
+.clevr-object[data-role=a] {
+  stroke: #13d5a5;
+  fill: #13d5a525;
+}
+.clevr-object[data-role=b] {
+  stroke: #e6a8ff;
+  fill: #e6a8ff25;
+}
+.clevr-badge-layer {
+  pointer-events: none;
+}
+.clevr-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 33%, #f0fff437 45%, #e9fff8a0 50%, #f0fff437 55%, transparent 67%);
+  animation: clevr-shine .68s ease-out both;
+}
+@keyframes clevr-shine { from { transform: translateX(-82%); } to { transform: translateX(82%); } }
+.clevr-badge circle {
+  stroke: white;
+  stroke-width: 1.5px;
+}
+.clevr-badge text {
+  fill: white;
+  font: bold 15px var(--sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.clevr-controls-label {
+  margin-top: .6rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.clevr-map-caption {
+  margin-top: .6rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.clevr-credit {
+  border-top: 1px solid var(--line);
+  padding: 10px clamp(13px, 1.7vw, 20px);
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.clevr-model-panel {
+  container: clevr-model / inline-size;
+}
+/* Encoder map, operation markers, and selection animation. */
+.clevr-readout {
+  position: relative;
+  align-items: start;
+}
+.clevr-map-wrap {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: .25rem .16rem;
+}
+.clevr-axis-heads {
+  text-align: center;
+  color: var(--muted);
+  font: .78rem var(--mono);
+  grid-column: 2;
+}
+.clevr-axis-layers {
+  text-align: center;
+  color: var(--muted);
+  font: .78rem var(--mono);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: stretch;
+  grid-column: 1;
+}
+.clevr-map {
+  position: relative;
+  border: 1px solid var(--line);
+  background: #f9faf7;
+}
+.clevr-map canvas {
+  width: 100%;
+  height: auto;
+}
+.clevr-map-marker {
+  position: absolute;
+  z-index: 2;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  box-shadow: 0 0 0 1px white;
+  pointer-events: none;
+}
+.clevr-marker-pulse {
+  animation: clevr-marker-pulse .62s ease-out both;
+}
+@keyframes clevr-marker-pulse { 45% { box-shadow: 0 0 0 1px white, 0 0 9px 3px currentColor; } }
+@media (max-width: 700px) {
+  .clevr-model-picker {
+    padding: 0 13px;
+  }
+  .clevr-size-control {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .clevr-map-wrap {
+    width: min(100%, 340px);
+  }
+}
+/* Question and answer composition. */
+#clevr-demo {
+  border-radius: 10px;
+  overflow: hidden;
+}
+#clevr-demo .clevr-bar {
+  padding: 18px 22px;
+}
+#clevr-demo .clevr-bar h3 {
+  font-size: 1rem;
+}
+#clevr-demo .clevr-guide {
+  font-size: .8125rem;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+#clevr-demo .clevr-model-picker {
+  background: #f8faf8;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+#clevr-demo .clevr-model-options {
+  gap: 0 14px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+#clevr-demo .clevr-model-options button {
+  font-size: .8125rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+#clevr-demo .clevr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 2.2fr);
+}
+#clevr-demo .clevr-panel {
+  min-width: 0;
+  padding: 20px;
+}
+#clevr-demo .clevr-panel h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.clevr-panel-number {
+  font: 500 .625rem/1.5 var(--mono);
+  color: #849087;
+}
+.clevr-panel-description {
+  margin: 0 0 18px;
+  font-size: .75rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.clevr-chat-subtitle {
+  margin: 0 0 18px;
+  font-size: .75rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.clevr-vqa-panel {
+  min-width: 0;
+  display: flex;
+  border-left: 1px solid var(--line);
+}
+.clevr-vqa-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+#clevr-demo .clevr-vqa-body > .clevr-panel {
+  grid-column: auto;
+  border-top: 0;
+}
+#clevr-demo .clevr-conversation-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fcfdfc;
+}
+#clevr-demo .clevr-model-panel {
+  border-left: 1px solid var(--line);
+  background: white;
+}
+#clevr-demo .clevr-gallery {
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#clevr-demo .clevr-stage {
+  border-radius: 7px;
+}
+#clevr-demo .clevr-stage img {
+  display: block;
+}
+#clevr-demo .clevr-stage .clevr-object:focus-visible {
+  stroke: white;
+  outline: none !important;
+}
+.clevr-chat-form {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+/* Suggested questions. */
+.clevr-question-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-left: 6px;
+}
+.clevr-question-pair {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 10px;
+}
+.clevr-question-bubble {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font: 450 .75rem/1.45 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+  position: relative;
+  border: 0;
+  border-radius: 14px 14px 14px 4px;
+  background: #e8f0f7;
+  color: #2e4659;
+  padding: 9px 11px;
+}
+.clevr-question-pair .clevr-question-bubble {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-inline: 7px;
+  font-size: .6875rem;
+}
+.clevr-question-bubble:hover:not(:disabled) {
+  border-color: #9eafbc;
+  background: #dce8f1;
+}
+.clevr-question-bubble[aria-pressed=true] {
+  border-color: #819cac;
+  background: #d6e5f0;
+  color: #203e54;
+}
+.clevr-question-bubble:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.clevr-question-bubble:disabled {
+  opacity: .4;
+  cursor: default;
+}
+/* Conversation messages. */
+#clevr-demo .clevr-chat-log {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  height: 0;
+  min-height: 520px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px 12px 24px 8px;
+  gap: 27px;
+}
+.clevr-chat-log > * {
+  flex-shrink: 0;
+}
+.clevr-chat-empty {
+  margin: 20px 4px;
+  color: #7c877f;
+  font-size: .8125rem;
+  line-height: 1.7;
+}
+.clevr-chat-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.clevr-chat-image-message {
+  margin: 0;
+  padding: 0;
+}
+.clevr-chat-scene {
+  position: relative;
+  overflow: hidden;
+  max-width: 245px;
+  border-radius: 12px;
+}
+.clevr-chat-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.clevr-chat-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.clevr-chat-scene .clevr-object {
+  stroke-width: 2;
+}
+.clevr-chat-question {
+  margin: 0;
+  font-size: .8125rem;
+  line-height: 1.6;
+  color: #2e4659;
+  padding: 11px 10px 9px;
+}
+#clevr-demo .clevr-chat-answer {
+  transition: border-color .15s;
+  position: relative;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 87%;
+  border: 0;
+  box-shadow: none;
+  padding: 14px 17px 16px;
+  border-radius: 18px 18px 18px 6px;
+  background: #edf3ef;
+}
+.clevr-chat-answer:focus-visible {
+  outline: 2px solid #718a7a;
+  outline-offset: 3px;
+}
+#clevr-demo .clevr-readout {
+  display: block;
+}
+#clevr-demo .clevr-map {
+  border-color: #e1e6df;
+}
+#clevr-demo .clevr-map canvas {
+  display: block;
+}
+#clevr-demo .clevr-map-marker {
+  opacity: .18;
+}
+#clevr-demo .clevr-map-marker.is-focused-operation {
+  opacity: 1;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  z-index: 4;
+}
+/* Connect each reply to its operation. */
+.clevr-answer-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
+}
+.clevr-answer-links path {
+  fill: none;
+  stroke-linecap: round;
+  display: block;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  opacity: .3;
+}
+/* Scrollable operation evidence. */
+.clevr-source-readout {
+  margin-top: 23px;
+  padding-top: 16px;
+  border-top: 1px solid #e1e6df;
+}
+.clevr-source-readout h5 {
+  margin: 0 0 12px;
+  font-size: .75rem;
+  font-weight: 550;
+}
+.clevr-readout-history {
+  position: relative;
+  overflow: visible;
+  box-sizing: border-box;
+  height: 260px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 100px 5px 100px 0;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(to bottom, transparent, black 24%, black 76%, transparent);
+}
+.clevr-readout-history[hidden] {
+  display: none;
+}
+.clevr-readout-entry {
+  margin: 0 0 9px;
+  padding: 10px 10px 10px 12px;
+  border-left: 2px solid #e0e6e1;
+  background: #fafbf9;
+  border-radius: 0 5px 5px 0;
+  display: block;
+  margin-bottom: 12px;
+  opacity: .28;
+  transition: opacity .2s, background .2s;
+  padding-inline: 8px;
+}
+.clevr-readout-entry.is-active {
+  background: #f5f8f5;
+  display: block;
+  margin-bottom: 12px;
+  opacity: 1;
+}
+.clevr-readout-entry.line-readout.is-active {
+  border-left-color: var(--blue);
+}
+.clevr-readout-entry.plane-readout.is-active {
+  border-left-color: var(--red);
+}
+.clevr-readout-entry:focus-visible {
+  outline: 2px solid #a6b5aa;
+  outline-offset: 1px;
+}
+.clevr-readout-entry code {
+  font: 600 .6875rem/1.4 var(--mono);
+}
+#clevr-demo .clevr-credit {
+  font-size: .6875rem;
+  padding: 12px 20px;
+}
+@media (max-width: 1050px) {
+  #clevr-demo .clevr-stage {
+    max-width: 480px;
+  }
+}
+.clevr-chat-user-message {
+  position: relative;
+  align-self: flex-end;
+  max-width: 88%;
+  border: 0;
+  background: #e8f0f7;
+  border-radius: 18px 18px 6px 18px;
+  padding: 5px;
+}
+.clevr-chat-user-message::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  background: #e8f0f7;
+  clip-path: polygon(0 0, 0 100%, 100% 100%, 45% 60%);
+  right: -5px;
+  width: 10px;
+  height: 12px;
+}
+#clevr-demo .clevr-chat-answer::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  width: 10px;
+  height: 12px;
+  background: #edf3ef;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, 55% 65%);
+}
+#clevr-demo .clevr-chat-answer.is-traced {
+  border: 0;
+  box-shadow: none;
+  background: #e8f0eb;
+}
+.clevr-chat-answer-label {
+  font-size: .625rem;
+  line-height: 1.5;
+  color: #738178;
+  font-weight: 500;
+}
+.clevr-question-bubble::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  bottom: 0;
+  width: 13px;
+  height: 15px;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, 55% 60%);
+}
+#clevr-demo .clevr-chat-answer.is-traced::before {
+  background: #e8f0eb;
+}
+#clevr-demo .clevr-chat-answer-label {
+  display: flex;
+  align-items: center;
+  color: #304c3f;
+  font-size: .8125rem;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  justify-content: space-between;
+  gap: 18px;
+}
+#clevr-demo .clevr-chat-answer-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #648775;
+  box-shadow: 0 0 0 3px #64877512;
+  display: none;
+}
+#clevr-demo .clevr-chat-answer > p {
+  margin: 8px 0 0;
+  font-size: .9375rem;
+  line-height: 1.6;
+  font-weight: 400;
+  color: #26342c;
+}
+.clevr-answer-links path.is-active {
+  display: block;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  opacity: 1;
+}
+.clevr-computation {
+  margin: 0;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.8;
+}
+.clevr-computation strong {
+  font-weight: 600;
+}
+.clevr-computation strong:last-child {
+  color: var(--ink);
+}
+.clevr-readout-history::-webkit-scrollbar {
+  display: none;
+}
+.clevr-computation .clevr-response-sign {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: normal;
+}
+#clevr-demo .clevr-stage .clevr-object:focus {
+  outline: none !important;
+}
+#clevr-demo .clevr-stage .clevr-object[data-role=a] {
+  stroke: #13d5a5;
+  fill: #13d5a525;
+}
+#clevr-demo .clevr-stage .clevr-object[data-role=b] {
+  stroke: #e6a8ff;
+  fill: #e6a8ff25;
+}
+/* Annotation-based reply correctness. */
+#clevr-demo .clevr-chat-answer.is-correct {
+  background: #eaf3ed;
+}
+#clevr-demo .clevr-chat-answer.is-correct.is-traced {
+  background: #e3efe7;
+}
+#clevr-demo .clevr-chat-answer.is-correct::before {
+  background: #eaf3ed;
+}
+#clevr-demo .clevr-chat-answer.is-correct.is-traced::before {
+  background: #e3efe7;
+}
+#clevr-demo .clevr-chat-answer.is-incorrect {
+  background: #faecea;
+}
+#clevr-demo .clevr-chat-answer.is-incorrect.is-traced {
+  background: #f5e3e0;
+}
+#clevr-demo .clevr-chat-answer.is-incorrect::before {
+  background: #faecea;
+}
+#clevr-demo .clevr-chat-answer.is-incorrect.is-traced::before {
+  background: #f5e3e0;
+}
+.clevr-answer-verdict {
+  color: #39704b;
+  cursor: help;
+  margin-left: auto;
+  font-size: .6875rem;
+  font-weight: 400;
+}
+.is-incorrect .clevr-answer-verdict {
+  color: #a64e43;
+}
+#clevr-demo .is-incorrect .clevr-chat-answer-label {
+  color: #7e4943;
+}
+#clevr-demo .is-incorrect > p {
+  color: #492d29;
+}
+/* Preserve the horizontal three-panel layout at every screen size. */
+.clevr-panel-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.clevr-panel-viewport:focus-visible {
+  outline: 2px solid #91a99b;
+  outline-offset: -2px;
+}
+#clevr-demo .clevr-panel-viewport .clevr-layout {
+  min-width: 1080px;
+  grid-template-columns: minmax(320px, .95fr) minmax(720px, 2.2fr);
+}
+#clevr-demo .clevr-panel-viewport .clevr-vqa-panel {
+  border-left: 1px solid var(--line);
+  border-top: 0;
+}
+#clevr-demo .clevr-panel-viewport .clevr-vqa-body {
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+}
+#clevr-demo .clevr-panel-viewport .clevr-model-panel {
+  border-left: 1px solid var(--line);
+  border-top: 0;
+}
+#clevr-demo .clevr-panel-viewport .clevr-chat-log {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 520px;
+}
+#clevr-demo .clevr-panel-viewport .clevr-answer-links {
+  display: block;
+}
+#clevr-demo .clevr-panel-viewport .clevr-question-pair {
+  width: 100%;
+}
+.clevr-panel-swipe-hint {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .clevr-panel-swipe-hint {
+    display: block;
+    margin: 0;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .75rem;
+    line-height: 1.6;
+    background: #fafcfb;
+  }
+}
+@media (max-width: 760px) {
+  #clevr-demo .clevr-panel-viewport .clevr-layout {
+    min-width: 1140px;
+    grid-template-columns: minmax(360px, .95fr) minmax(780px, 2.2fr);
+  }
+  #clevr-demo .clevr-question-bubble {
+    font-size: .8125rem;
+    min-height: 40px;
+  }
+  #clevr-demo .clevr-question-pair .clevr-question-bubble {
+    font-size: .8125rem;
+    min-height: 40px;
+  }
+}
+#clevr-demo .clevr-model-control {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+#clevr-demo .clevr-model-architecture {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.clevr-chat-form[hidden] {
+  display: none;
+}
+#clevr-demo .clevr-chat-form {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 18px;
+}
+#clevr-demo .clevr-panel-description {
+  line-height: 1.6;
+  font-size: 13px;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+#clevr-demo .clevr-layout > .clevr-panel > .clevr-panel-description {
+  line-height: 1.6;
+  font-size: 13px;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+#clevr-demo .clevr-chat-subtitle {
+  line-height: 1.6;
+  font-size: 13px;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+#clevr-demo .clevr-source-readout {
+  border-top: 0;
+}
+#clevr-demo .clevr-chat-empty {
+  font-size: 16px;
+}
+.clevr-answer-links .clevr-operation-dot {
+  fill: currentColor;
+  stroke: white;
+  stroke-width: 1.5;
+  opacity: .45;
+}
+.clevr-answer-links .clevr-operation-dot.is-active {
+  opacity: 1;
+  stroke-width: 2;
+}
+#clevr-demo .clevr-chat-user-message {
+  width: 255px;
+  max-width: 88%;
+}
+#clevr-demo .clevr-chat-image-message {
+  width: 100%;
+  max-width: none;
+}
+#clevr-demo .clevr-chat-scene {
+  width: 100%;
+  max-width: none;
+}

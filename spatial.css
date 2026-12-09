@@ -1,0 +1,108 @@
+.spatial-view-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.spatial-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.spatial-card {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: .55rem;
+}
+.spatial-card-head {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.spatial-legend {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.spatial-card-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: .65rem;
+}
+.spatial-card-head h3 {
+  margin: 0;
+  font-size: .98rem;
+  letter-spacing: 0;
+}
+.spatial-panels {
+  gap: .5rem;
+}
+.spatial-panels figure {
+  margin: 0;
+  min-width: 0;
+}
+.spatial-panels figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .1rem .5rem;
+  margin-bottom: .5rem;
+  font-size: .8rem;
+}
+.spatial-panels figcaption span {
+  color: var(--muted, #616161);
+}
+.spatial-caption {
+  color: var(--muted, #616161);
+}
+.spatial-panels figcaption span {
+  font-size: .73rem;
+}
+.spatial-panels canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.spatial-card canvas {
+  cursor: crosshair;
+}
+.spatial-legend {
+  flex-wrap: wrap;
+  margin-top: .75rem;
+  font-size: .79rem;
+}
+.spatial-scale {
+  flex: 1 1 2rem;
+  max-width: 8rem;
+  height: .45rem;
+  border-radius: .2rem;
+  background: linear-gradient(90deg, #4848ff, #fff, #ff4848);
+}
+.spatial-query-key {
+  display: inline-flex;
+  gap: .3rem;
+  align-items: center;
+  margin-left: auto;
+}
+.spatial-query-key::before {
+  content: "";
+  width: .68rem;
+  height: .68rem;
+  background: #f7cb58;
+  border: 1px solid #533912;
+}
+.spatial-caption {
+  margin-top: .85rem;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+@media (max-width: 540px) {
+  .spatial-view-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .spatial-panels {
+    gap: .6rem;
+  }
+}

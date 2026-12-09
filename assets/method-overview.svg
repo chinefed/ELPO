@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="650" viewBox="0 0 1080 650" role="img" aria-labelledby="title desc">
+  <title id="title">ELPO: an exact decomposition into line and plane operations</title>
+  <desc id="desc">The pretrained query-key weight matrix W_QK equals W Q transpose times W K. ELPO splits W_QK into its symmetric part S and skew-symmetric part A. Eigenlines of S define line operations, comparing both tokens on a shared line. Canonical planes of A define oriented plane operations, comparing both tokens by a signed area on a shared plane. Swapping the tokens preserves a line response and reverses a plane response. The weighted sum of all operations exactly reconstructs the unscaled attention response before softmax.</desc>
+  <defs>
+    <marker id="blue-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1f77b4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="red-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#d62728" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#252b31}
+      .label{font-size:17px;font-weight:600;letter-spacing:.2px}
+      .body{font-size:18px}
+      .small{font-size:16px;fill:#5e6770}
+      .math{font-family:Georgia,'Times New Roman',serif;font-size:26px}
+      .blue{fill:#1f77b4}
+      .red{fill:#d62728}
+    </style>
+  </defs>
+  <rect width="1080" height="650" fill="#fff"/>
+  <text x="540" y="30" text-anchor="middle" class="label">START WITH A HEAD’S PRETRAINED QK WEIGHTS</text>
+  <text x="540" y="75" text-anchor="middle" class="math">W<tspan baseline-shift="sub" font-size="17">QK</tspan> = W<tspan baseline-shift="super" font-size="17">⊤</tspan><tspan baseline-shift="sub" font-size="17" dx="-17">Q</tspan> W<tspan baseline-shift="sub" font-size="17">K</tspan></text>
+  <path d="M540 94V108H270V124M540 108H810V124" fill="none" stroke="#b6c0c8" stroke-width="1.4"/>
+  <rect x="20" y="128" width="510" height="381" rx="8" fill="#f7faff" stroke="#d9e3ed"/>
+  <rect x="550" y="128" width="510" height="381" rx="8" fill="#fff8f7" stroke="#ebd9d6"/>
+  <text x="275" y="164" text-anchor="middle" class="label blue">SYMMETRIC PART</text>
+  <text x="275" y="203" text-anchor="middle" class="math">S = ½(W<tspan baseline-shift="sub" font-size="17">QK</tspan> + W<tspan baseline-shift="super" font-size="17">⊤</tspan><tspan baseline-shift="sub" font-size="17" dx="-17">QK</tspan>)</text>
+  <text x="805" y="164" text-anchor="middle" class="label red">SKEW-SYMMETRIC PART</text>
+  <text x="805" y="203" text-anchor="middle" class="math">A = ½(W<tspan baseline-shift="sub" font-size="17">QK</tspan> − W<tspan baseline-shift="super" font-size="17">⊤</tspan><tspan baseline-shift="sub" font-size="17" dx="-17">QK</tspan>)</text>
+  <text x="275" y="238" text-anchor="middle" class="body">Eigenlines define line operations</text>
+  <text x="805" y="238" text-anchor="middle" class="body">Canonical planes define plane operations</text>
+
+  <g stroke="#1f77b4" fill="none">
+    <path d="M91 343H461" stroke-width="1.8"/>
+    <path d="M275 343H389" stroke-width="3" marker-end="url(#blue-arrow)"/>
+    <path d="M275 343H176" stroke-width="3" marker-end="url(#blue-arrow)"/>
+    <path d="M176 279V343M389 279V343" stroke-width="1.3" stroke-dasharray="3 4" stroke-dashoffset="2" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <circle cx="275" cy="343" r="3" fill="#1f77b4"/>
+  <circle cx="176" cy="279" r="4" fill="#252b31"/>
+  <circle cx="389" cy="279" r="4" fill="#252b31"/>
+  <text x="176" y="270" text-anchor="middle" class="math" font-size="22">x</text>
+  <text x="389" y="270" text-anchor="middle" class="math" font-size="22">y</text>
+  <text x="176" y="374" text-anchor="middle" class="small">projection of x</text>
+  <text x="389" y="374" text-anchor="middle" class="small">projection of y</text>
+  <text x="275" y="405" text-anchor="middle" class="body blue">Dot product on a shared line</text>
+
+  <g stroke="#d62728" fill="none">
+    <path d="M642 371H889L960 263H713Z" stroke-width="1.1" opacity=".38"/>
+    <path d="M697 353H837L892 278H752Z" fill="#d62728" fill-opacity=".12" stroke-width="1.1"/>
+    <path d="M697 353H837M697 353L752 278" stroke-width="2.5" marker-end="url(#red-arrow)"/>
+    <path d="M737 353A40 40 0 0 0 720 320" stroke-width="1.3" marker-end="url(#red-arrow)"/>
+    <path d="M837 264V353" stroke-width="1.3" stroke-dasharray="3 4" stroke-dashoffset="-2" stroke-linecap="round" opacity=".55"/>
+    <path d="M752 254V278" stroke-width="1.3" stroke-dasharray="3 4" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <circle cx="697" cy="353" r="3" fill="#d62728"/>
+  <circle cx="837" cy="264" r="4" fill="#252b31"/>
+  <circle cx="752" cy="254" r="4" fill="#252b31"/>
+  <text x="849" y="269" class="math" font-size="22">x</text>
+  <text x="739" y="258" text-anchor="end" class="math" font-size="22">y</text>
+  <text x="857" y="354" class="small red">x<tspan baseline-shift="sub" font-size="12">P</tspan></text>
+  <text x="767" y="285" class="small red">y<tspan baseline-shift="sub" font-size="12">P</tspan></text>
+  <text x="805" y="405" text-anchor="middle" class="body red">Signed area on a shared oriented plane</text>
+
+  <line x1="45" y1="427" x2="505" y2="427" stroke="#d9e3ed"/>
+  <line x1="575" y1="427" x2="1035" y2="427" stroke="#ebd9d6"/>
+  <text x="275" y="458" text-anchor="middle" class="math blue">φ<tspan baseline-shift="sub" font-size="17">L</tspan>(y, x) = φ<tspan baseline-shift="sub" font-size="17">L</tspan>(x, y)</text>
+  <text x="275" y="489" text-anchor="middle" class="small">Swap the tokens: same response</text>
+  <text x="805" y="458" text-anchor="middle" class="math red">φ<tspan baseline-shift="sub" font-size="17">P</tspan>(y, x) = −φ<tspan baseline-shift="sub" font-size="17">P</tspan>(x, y)</text>
+  <text x="805" y="489" text-anchor="middle" class="small">Swap the tokens: opposite sign</text>
+  <path d="M275 510V528H540M805 510V528H540V541" fill="none" stroke="#b6c0c8" stroke-width="1.4"/>
+  <text x="540" y="573" text-anchor="middle" class="math">x<tspan baseline-shift="super" font-size="17">⊤</tspan>W<tspan baseline-shift="sub" font-size="17">QK</tspan>y = <tspan fill="#1f77b4">∑ᵢ λᵢ φ<tspan baseline-shift="sub" font-size="17">Lᵢ</tspan>(x, y)</tspan> + <tspan fill="#d62728">∑<tspan dx="-5.80">ⱼ</tspan><tspan dx="-5.80"> </tspan>μ<tspan dx="-7.00">ⱼ</tspan><tspan dx="-5.80"> </tspan>φ<tspan baseline-shift="sub" font-size="17">P<tspan dx="-4.30">ⱼ</tspan></tspan><tspan dx="-3.80">(x, y)</tspan></tspan></text>
+  <text x="540" y="615" text-anchor="middle" class="small">Exact reconstruction of QK bilinear interactions. Data-free, training-free.</text>
+</svg>

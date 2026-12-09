@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Explore how elementary line and plane operations reveal the relations computed by attention in vision transformers.">
+  <title>The Relational Geometry of Attention · ELPO</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="remaining.css">
+  <link rel="stylesheet" href="geometry.css">
+  <link rel="stylesheet" href="spatial.css">
+  <link rel="stylesheet" href="clevr-chat.css">
+  <script src="clevr-chat.js" type="module"></script>
+  <script src="geometry.js" type="module"></script>
+  <script src="spatial.js" type="module"></script>
+  <script src="concept-gallery.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <nav aria-label="Sections">
+      <a href="#method">Method</a>
+      <a href="#relations">Relations</a>
+      <a href="#concepts">Concepts</a>
+      <a href="#adaptation">Adaptation</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#tool">Software</a>
+      <a href="#citation">Citation</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">Elementary Line and Plane Operations</p>
+        <h1 id="title">The Relational Geometry<br class="desktop-break"> of <em>Attention</em></h1>
+        <p class="authors"><a href="https://federicochinello.com" target="_blank" rel="noopener">Federico Chinello</a><sup>1</sup><span class="author-separator"> · </span><a href="https://frangente.dev" target="_blank" rel="noopener">Francesco Gentile</a><sup>1,2</sup><span class="author-separator"> · </span><a href="https://vaquero.me" target="_blank" rel="noopener">Lorenzo Vaquero</a><sup>2</sup><span class="author-separator"> · </span><a href="https://eliricci.eu" target="_blank" rel="noopener">Elisa Ricci</a><sup>1,2</sup></p>
+        <p class="affiliations"><span><sup>1</sup> University of Trento</span><span><sup>2</sup> Fondazione Bruno Kessler</span></p>
+        <div class="resource-row" aria-label="Paper and code resources">
+          <a class="resource-badge" href="https://arxiv.org/abs/2612.08331" target="_blank" rel="noopener" aria-label="Read the paper on arXiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h6"/></svg><span>arXiv</span></a>
+          <span class="resource-badge" role="link" aria-disabled="true" title="Repository link will be added at release"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-7 0C5.27.65 4.09 1 4.09 1A5.07 5.07 0 0 0 4 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.4 3.4 0 0 0 8 18.13V22"/></svg><span>GitHub</span></span>
+          <span class="resource-badge" role="link" aria-disabled="true" title="Checkpoint link will be added at release"><span class="hf-icon" aria-hidden="true">🤗</span><span>Hugging Face</span></span>
+        </div>
+        <p class="resource-coming-soon">Code and checkpoints coming soon.</p>
+      </div>
+      <p class="fused-motivation">Vision transformers use attention to determine how image regions interact, yet the relations captured by these interactions remain poorly understood. We introduce <strong>ELPO</strong> (Elementary <span class="line-text" style="font-weight:600">Line</span> and <span class="plane-text" style="font-weight:600">Plane</span> Operations), a training-free, data-free framework that exactly decomposes each query–key (QK) weight matrix into elementary operations.</p>
+      <figure class="paper-teaser" aria-labelledby="teaser-title">
+        <div class="teaser-premise">
+          <p id="teaser-title">ELPO makes explicit elementary computations encoded in pretrained weights.</p>
+          <div class="teaser-rules">
+            <div class="teaser-line"><span class="primitive-line" aria-hidden="true"></span><div><strong>Line operations</strong><span>Swap tokens: same response</span></div></div>
+            <div class="teaser-plane"><span class="primitive-plane" aria-hidden="true"></span><div><strong>Oriented-plane operations</strong><span>Swap tokens: opposite sign</span></div></div>
+          </div>
+        </div>
+        <div class="teaser-artwork">
+          <div class="teaser-weight-flow"><img src="assets/paper-teaser.png" width="1967" height="1583" alt="ELPO exactly decomposes each attention head’s query–key weight matrix into elementary line and oriented-plane operations using only pretrained weights."></div>
+          <div class="teaser-scene"><img src="assets/paper-teaser.png" width="1967" height="1583" alt="The paper’s illustration: line operations relate objects with the same shape or color; oriented-plane operations relate objects to the left of, or smaller than, one another."></div>
+        </div>
+        <figcaption><p>For each attention head of a vision encoder, ELPO exactly decomposes the QK matrix into elementary line and oriented-plane operations using only the pretrained weights. Each operation compares two tokens within a shared line or oriented plane, producing a scalar response that contributes to their attention score. Exchanging the tokens leaves a line operation’s response unchanged and flips the sign of a plane operation’s response. These fixed exchange rules mirror the behavior of symmetric relations, such as <em>same shape</em>, and directional relations, such as <em>to the left of</em>, respectively. Across 14 frozen vision backbones, we show that a single elementary operation can directly predict whether a relation holds between two objects in a visual scene. We also associate the lines and planes underlying these operations with natural-language concepts and use them for parameter-efficient model adaptation.</p></figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap section method-section" id="method" aria-labelledby="method-title">
+        <div class="method-heading">
+          <h2 id="method-title">ELPO</h2>
+        </div>
+        <p class="method-lead">In vision transformers, tokens represent image regions that may correspond to objects or object parts. Each attention head measures how strongly a query token attends to a key token through its QK weight matrix. ELPO exactly decomposes each head’s QK computation into a weighted sum of line and plane operations, which compare both tokens within a shared subspace.</p>
+        <figure class="method-figure">
+          <picture><source media="(max-width: 640px)" srcset="assets/method-overview-mobile.svg"><img src="assets/method-overview.svg" width="1080" height="620" alt="ELPO splits the pretrained QK weight matrix into a symmetric part and a skew-symmetric part. Their eigenlines and canonical planes define line and plane operations. Lines compare projections by a dot product and preserve their response when tokens swap. Planes compute a signed area and reverse its sign. All weighted operation responses sum exactly to the original unscaled attention response."></picture>
+          
+        </figure>
+        <p class="method-comparison">Existing weight-based analyses primarily decompose QK weight matrices into singular modes using singular value decomposition (SVD) <a class="citation" href="https://arxiv.org/abs/2405.14880" target="_blank" rel="noopener">[Pan et al., 2024]</a> <a class="citation" href="https://arxiv.org/abs/2601.05328" target="_blank" rel="noopener">[Doshi et al., 2026]</a>. However, while visual relations such as <em>same shape</em> or <em>left of</em> behave predictably when two objects exchange roles, the responses of individual singular modes generally do not follow a fixed rule when two tokens exchange query and key roles. This makes singular modes hard to interpret as units encoding visual relations between image regions. In contrast, ELPO gives each elementary operation a fixed exchange rule, making its symmetric or directional behavior explicit by construction.</p>
+
+        
+      <details class="operation-details">
+        <summary>Line and plane operations: geometry and worked example</summary>
+        <div class="operation-details-body">
+          <p>An elementary operation first projects two tokens onto its line or oriented plane. The resulting vectors, x′ and y′, describe the components of each token within this shared subspace. Their lengths measure how strongly the tokens participate in it: if either projection is small, their interaction is weak. The product of these lengths measures their <strong>joint participation</strong> in the subspace. The operation response combines this joint participation with an <strong>angular interaction</strong> determined by the directions of the two projections:</p>
+          <div class="operation-factorization" role="img" aria-label="Joint participation, the product of projection norms, times angular interaction, cosine theta for a line or sine theta for an oriented plane, equals the operation response.">
+            <img class="operation-score-formula" src="assets/operation-response.svg" alt="" aria-hidden="true">
+          </div>
+          <p>For a <strong>line operation</strong>, the projections can point in the same direction or in opposite directions. Their angle θ is therefore 0° or 180°, giving a positive or negative response. For an <strong>oriented-plane operation</strong>, the response is the signed area spanned by the two projections. Its sign depends on the direction of rotation from x′ to y′. Swapping the tokens preserves the line response but reverses the plane response.</p>
+          <div class="method-worked-example">
+            <p class="interaction-hint">Select two patches to see how participation and angle determine their response.</p>
+            <div id="method-example" data-worked-example class="paper-gallery"></div>
+          </div>
+        </div>
+      </details>
+      </section>
+
+    <section class="wrap section experiment-overview" id="experiments" aria-labelledby="experiments-title">
+      <div class="section-intro">
+        <h2 id="experiments-title">What does ELPO enable?</h2>
+        
+      </div>
+      <div class="enable-diagram" aria-label="From pretrained weights to ELPO applications">
+        <div class="enable-foundation">
+          <div class="enable-weight"><span>Pretrained weights</span><strong>W<sub>QK</sub></strong></div>
+          <span class="enable-arrow" aria-hidden="true">→</span>
+          <div class="enable-subspaces"><span>Line and plane subspaces</span><div class="enable-primitives" aria-hidden="true"><svg viewBox="0 0 170 58"><path d="M8 29H68" stroke="var(--blue)" stroke-width="3"/><circle cx="25" cy="29" r="5" fill="white" stroke="var(--blue)" stroke-width="3"/><circle cx="51" cy="29" r="5" fill="white" stroke="var(--blue)" stroke-width="3"/><path d="M100 44L116 14H160L144 44Z" fill="var(--red-soft)" stroke="var(--red)" stroke-width="3"/></svg></div></div>
+          <span class="enable-arrow" aria-hidden="true">→</span>
+          <div class="enable-operations"><span>Elementary operations</span><strong><span class="line-text">φ<sub>L</sub>(x, y)</span><span class="plane-text">φ<sub>P</sub>(x, y)</span></strong></div>
+        </div>
+        <div class="enable-branches" aria-hidden="true"><span></span><span></span><span></span></div>
+        <nav class="enable-applications" aria-label="Explore ELPO applications">
+          <a href="#relations"><div class="enable-card-art enable-relation" aria-hidden="true"><span class="enable-object"></span><span class="enable-relation-arrow">→</span><span class="enable-object"></span><em>left of</em></div><h3>Predict visual relations <span aria-hidden="true">↗</span></h3><p>Read object relations from individual operation responses in frozen models.</p></a>
+          <a href="#concepts"><div class="enable-card-art enable-concepts" aria-hidden="true"><span>hands</span><span>raised</span><span>gesture</span></div><h3>Describe operation subspaces <span aria-hidden="true">↗</span></h3><p>Associate line and plane subspaces with natural-language concepts.</p></a>
+          <a href="#adaptation"><div class="enable-card-art enable-rescale" aria-hidden="true"><span></span><span></span><span></span></div><h3>Adapt pretrained models <span aria-hidden="true">↗</span></h3><p>Rescale token components along these subspaces for parameter-efficient adaptation.</p></a>
+        </nav>
+      </div>
+      <div class="experiment-scope prose">
+        <p>Across all experiments, we evaluate ELPO on <strong>14 pretrained vision transformers from six model families</strong>, spanning three pretraining paradigms: supervised ViT; self-supervised MAE, I-JEPA, and DINOv2; and language-supervised CLIP and SigLIP 2. As a baseline, we apply SVD to the same QK weight matrices. Images and annotations are used only to evaluate, interpret, or adapt the resulting operations, never to construct them.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="relations" aria-labelledby="relations-title">
+      <div class="section-intro">
+        <h2 id="relations-title">Read object relations from a single operation</h2>
+        
+      </div>
+      <div class="experiment-setup clevr-setup prose">
+        <p><strong>Completely frozen vision backbones capture relationships between objects in a visual scene. ELPO exposes these relational computations from pretrained weights alone.</strong> The sign (+ or −) of a single operation predicts whether a relation holds between two objects, without fine-tuning the backbone or fitting a classifier. We test this on <strong>CLEVR</strong> <a class="citation" href="https://cs.stanford.edu/people/jcjohns/clevr/" target="_blank" rel="noopener" title="CLEVR: A Diagnostic Dataset for Compositional Language and Elementary Visual Reasoning">[Johnson et al., 2017]</a>, a dataset of synthetic scenes with annotated object positions and attributes. We evaluate four symmetric relations (<em>same color</em>, <em>same shape</em>, <em>same material</em>, and <em>same size</em>) and three directional relations (<em>larger than</em>, <em>right of</em>, and <em>in front of</em>). For each relation, we select the best-performing operation on a selection set and evaluate it on a separate held-out set. Performance is measured using balanced accuracy, where 50% corresponds to chance.</p>
+
+      </div>
+      
+      <p class="interaction-hint">Select two objects and ask a question.</p>
+
+      <div class="clevr-demo" id="clevr-demo" aria-label="Interactive CLEVR relation questions with ELPO" data-guide="We answer relational questions about objects in a scene using computations encoded in a frozen vision encoder’s weights and exposed by ELPO. Each answer is determined by the sign (+ or −) of a single elementary operation that we found to predict the queried relation."><p class="load-note">Loading the encoder probe…</p></div>
+      <noscript><p>Enable JavaScript to select objects and view the recorded predictions.</p></noscript>
+      <div class="relation-evidence">
+        <section class="relation-episode clevr-study" aria-label="CLEVR results">
+          <div class="clevr-results-editorial">
+            <figure class="paper-figure clevr-results-figure">
+              <h4>Single-operation relation prediction</h4>
+              <img src="assets/clevr-results.png" width="1160" height="498" loading="lazy" alt="The paper’s CLEVR benchmark figure comparing lines, planes and SVD across the seven relations. Lines lead on average for symmetric relations and planes for directional relations.">
+              <figcaption><span>Held-out balanced accuracy of the individual operations selected for each relation. Dots represent the 14 frozen backbones, bars show their mean, and the dashed line marks chance (50%).</span></figcaption>
+            </figure>
+            <div class="clevr-findings prose">
+            <p><strong>ELPO separates symmetric and directional relations.</strong> Averaged across models, line operations achieve <strong class="line-text">74.4%</strong> balanced accuracy on symmetric relations and plane operations <strong class="plane-text">90.7%</strong> on directional relations, while each remains near chance on the other type. This separation supports interpretability: each operation’s exchange rule constrains, by construction, the kind of relation it can encode.</p>
+            <p><strong>ELPO outperforms SVD, especially on directional relations.</strong> Compared with SVD singular modes, line operations improve balanced accuracy by 4.7 percentage points on symmetric relations and plane operations by 15.8 points on directional relations, averaged across models.</p>
+          </div>
+            <section class="family-results" aria-labelledby="family-results-title">
+              <h4 id="family-results-title">CLEVR results by model family</h4>
+        <!-- clevr-paper-table-start -->
+        <div class="clevr-paper-table" tabindex="0" role="region" aria-labelledby="clevr-paper-caption">
+          <table>
+            <caption id="clevr-paper-caption">Balanced accuracy (%)</caption>
+            <thead>
+              <tr><td></td><th scope="colgroup" colspan="4">Symmetric</th><th scope="colgroup" colspan="3">Directional</th></tr>
+              <tr><th scope="col">Family</th><th scope="col">Color</th><th scope="col">Shape</th><th scope="col">Material</th><th scope="col">Size</th><th scope="col">Larger</th><th scope="col">Right</th><th scope="col">Front</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">ViT</th><td style="--paper-shade:#C6DCEC">74.39</td><td style="--paper-shade:#DCEAF3">71.24</td><td style="--paper-shade:#DAE8F3">72.24</td><td style="--paper-shade:#C2DAEA">75.00</td><td style="--paper-shade:#EEA6A7">91.13</td><td style="--paper-shade:#FCEEEE">87.07</td><td style="--paper-shade:#FFFFFF">90.28</td></tr>
+              <tr><th scope="row">MAE</th><td style="--paper-shade:#84B4D6"><strong>74.96</strong></td><td style="--paper-shade:#9AC1DD">74.71</td><td style="--paper-shade:#EDF4F9">69.65</td><td style="--paper-shade:#84B4D6"><strong>81.52</strong></td><td style="--paper-shade:#E88889"><strong>93.69</strong></td><td style="--paper-shade:#E88889"><strong>95.56</strong></td><td style="--paper-shade:#E98A8B">93.80</td></tr>
+              <tr><th scope="row">DINOv2</th><td style="--paper-shade:#FFFFFF">73.90</td><td style="--paper-shade:#8CB9D9">75.40</td><td style="--paper-shade:#8DBAD9">82.76</td><td style="--paper-shade:#D6E6F1">72.83</td><td style="--paper-shade:#F2B9B9">89.62</td><td style="--paper-shade:#E98A8A">95.40</td><td style="--paper-shade:#F9DEDE">91.27</td></tr>
+              <tr><th scope="row">I-JEPA</th><td style="--paper-shade:#E4EFF6">74.13</td><td style="--paper-shade:#FFFFFF">69.43</td><td style="--paper-shade:#FFFFFF">67.11</td><td style="--paper-shade:#A9CBE2">77.58</td><td style="--paper-shade:#EC999A">92.22</td><td style="--paper-shade:#FFFFFF">85.60</td><td style="--paper-shade:#EA8F8F">93.66</td></tr>
+              <tr><th scope="row">CLIP</th><td style="--paper-shade:#F4F8FB">74.00</td><td style="--paper-shade:#AACCE3">73.83</td><td style="--paper-shade:#B0CFE5">77.99</td><td style="--paper-shade:#FFFFFF">68.55</td><td style="--paper-shade:#F7D5D5">87.27</td><td style="--paper-shade:#FBECEC">87.23</td><td style="--paper-shade:#FDF7F7">90.54</td></tr>
+              <tr><th scope="row">SigLIP 2</th><td style="--paper-shade:#DFEBF4">74.18</td><td style="--paper-shade:#84B4D6"><strong>75.84</strong></td><td style="--paper-shade:#84B4D6"><strong>84.12</strong></td><td style="--paper-shade:#FDFEFE">68.79</td><td style="--paper-shade:#FFFFFF">83.75</td><td style="--paper-shade:#F2BCBC">91.20</td><td style="--paper-shade:#E88889"><strong>93.86</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-scroll-hint">Scroll horizontally to view all relations.</p>
+        <p class="caption clevr-paper-table-note">Held-out balanced accuracy of the selected ELPO operations, averaged across backbones within each model family. Line operations are used for symmetric relations and plane operations for directional relations. Darker shading indicates higher accuracy within each column; bold marks the best family.</p>
+        <!-- clevr-paper-table-end -->
+            </section>
+            <div class="clevr-family-discussion prose"><p class="family-result"><strong>Relations exposed by ELPO vary across pretraining paradigms.</strong> Self-supervised models (MAE, I-JEPA, and DINOv2) have the highest mean balanced accuracy across directional relations, although SigLIP 2 leads on <em>in front of</em>. Conversely, language-supervised models (CLIP and SigLIP 2) perform best on <em>same material</em> and achieve the two lowest balanced accuracies on both size relations.</p></div>
+          </div>
+        </section>
+        <section class="relation-episode" id="spatial" aria-labelledby="spatial-title">
+          <div class="relation-narrative prose">
+            <h3 id="spatial-title">Positional relations</h3>
+            <p>On natural images from PASCAL VOC <a class="citation" href="https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/pubs/everingham10.html" target="_blank" rel="noopener" title="The PASCAL Visual Object Classes (VOC) Challenge">[Everingham et al., 2010]</a>, we identify individual plane operations whose responses capture positional relations between patches, such as left/right or above/below relative to a reference patch. As the reference moves, the boundary separating these regions should follow its column or row. Averaged across backbones and both axes, ELPO reduces the normalized boundary tracking error by 90.9% compared with SVD modes.</p>
+            <dl class="relation-stats relation-single-stat">
+              <div><dt>Mean boundary tracking error</dt><dd class="plane-text">90.9%</dd><dd class="relation-baseline">lower than SVD</dd></div>
+            </dl>
+          </div>
+          <div class="spatial-study">
+            <p class="interaction-hint">Select a reference patch to see how the predicted regions change.</p>
+            <div class="spatial-widget clevr-demo">
+              <header class="clevr-bar">
+                <h3>Positional relations in DINOv2-B</h3>
+                <p class="clevr-guide">The yellow square marks the reference patch. In the left/right maps, blue indicates patches predicted to lie to its left, and red to its right. In the above/below maps, blue indicates above and red below. Each map averages predictions over held-out PASCAL VOC images; stronger colors indicate greater agreement across images.</p>
+              </header>
+              <div id="spatial-views" class="spatial-hide-accuracy"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="wrap section revised-section" id="concepts" aria-labelledby="concepts-title">
+      <div class="section-intro">
+        <h2 id="concepts-title">What does a subspace respond to?</h2>
+      </div>
+      <div class="section-copy">
+        <p>The geometry of an elementary operation specifies <em>how</em> it compares two tokens, but not <em>what visual content</em> is associated with its line or plane. We characterize this content using captioned images from <strong>CC12M</strong> <a class="citation" href="https://arxiv.org/abs/2102.08981" target="_blank" rel="noopener">[Changpinyo et al., 2021]</a>. Images are ranked by the mean <strong>participation</strong> of their tokens: how much of each unit-normalized token falls within the operation’s subspace. We then combine the captions of the highest-ranking images into a natural-language descriptor. The method does not require encoder fine-tuning or a learned mapping to a language embedding space.</p>
+      </div>
+      <p class="interaction-hint concept-gallery-hint">Select an image to view its token projections.</p>
+      <figure class="concept-evidence concept-widget-layout" aria-labelledby="concept-evidence-caption">
+        <div class="concept-gallery-widget">
+          <header class="clevr-bar"><h3>Visual concepts in CLIP-B</h3></header>
+        <div class="concept-evidence-grid"><section class="concept-evidence-panel" data-kind="line" aria-labelledby="skyscrapers-concept-title">
+          <h3 id="skyscrapers-concept-title">Line operation <code>(L9H1L4)</code></h3>
+          <div class="concept-terms-row"><h4>Top caption terms</h4><ul><li>skyscraper</li><li>facade</li><li>glass</li><li>building</li><li>urban</li><li>cityscape</li></ul></div>
+          <div class="concept-evidence-images">
+            <div><h4>Top images</h4><div class="concept-ranked-images"><button type="button" class="concept-thumbnail" aria-label="Show skyscrapers projection for image ranked 9" aria-pressed="true" data-projection="assets/supp-skyscrapers-9-projection.webp" data-rank="9"><img src="assets/supp-skyscrapers-9.webp" width="280" height="280" loading="lazy" alt="Skyscrapers, ranked image 9"></button><button type="button" class="concept-thumbnail" aria-label="Show skyscrapers projection for image ranked 1" aria-pressed="false" data-projection="assets/supp-skyscrapers-1-projection.webp" data-rank="1"><img src="assets/supp-skyscrapers-1.webp" width="280" height="280" loading="lazy" alt="Skyscrapers, ranked image 1"></button><button type="button" class="concept-thumbnail" aria-label="Show skyscrapers projection for image ranked 2" aria-pressed="false" data-projection="assets/supp-skyscrapers-2-projection.webp" data-rank="2"><img src="assets/supp-skyscrapers-2.webp" width="280" height="280" loading="lazy" alt="Skyscrapers, ranked image 2"></button><button type="button" class="concept-thumbnail" aria-label="Show skyscrapers projection for image ranked 3" aria-pressed="false" data-projection="assets/supp-skyscrapers-3-projection.webp" data-rank="3"><img src="assets/supp-skyscrapers-3.webp" width="280" height="280" loading="lazy" alt="Skyscrapers, ranked image 3"></button><button type="button" class="concept-thumbnail" aria-label="Show skyscrapers projection for image ranked 6" aria-pressed="false" data-projection="assets/supp-skyscrapers-6-projection.webp" data-rank="6"><img src="assets/supp-skyscrapers-6.webp" width="280" height="280" loading="lazy" alt="Skyscrapers, ranked image 6"></button><button type="button" class="concept-thumbnail" aria-label="Show skyscrapers projection for image ranked 7" aria-pressed="false" data-projection="assets/supp-skyscrapers-7-projection.webp" data-rank="7"><img src="assets/supp-skyscrapers-7.webp" width="280" height="280" loading="lazy" alt="Skyscrapers, ranked image 7"></button></div></div>
+            <div><h4>Signed projection</h4><img class="concept-projection-image" src="assets/supp-skyscrapers-9-projection.webp" width="351" height="351" alt="Line token projections for skyscrapers, image ranked 9"><span class="visually-hidden concept-gallery-status" aria-live="polite"></span></div>
+          </div>
+
+        </section><section class="concept-evidence-panel" data-kind="plane" aria-labelledby="headphones-concept-title">
+          <h3 id="headphones-concept-title">Plane operation <code>(L9H0P15)</code></h3>
+          <div class="concept-terms-row"><h4>Top caption terms</h4><ul><li>ear</li><li>headphones</li><li>cups</li><li>headband</li><li>padded</li><li>pair</li></ul></div>
+          <div class="concept-evidence-images">
+            <div><h4>Top images</h4><div class="concept-ranked-images"><button type="button" class="concept-thumbnail" aria-label="Show headphones projection for image ranked 1" aria-pressed="true" data-projection="assets/supp-headphones-1-projection.webp" data-rank="1"><img src="assets/supp-headphones-1.webp" width="280" height="280" loading="lazy" alt="Headphones, ranked image 1"></button><button type="button" class="concept-thumbnail" aria-label="Show headphones projection for image ranked 2" aria-pressed="false" data-projection="assets/supp-headphones-2-projection.webp" data-rank="2"><img src="assets/supp-headphones-2.webp" width="280" height="280" loading="lazy" alt="Headphones, ranked image 2"></button><button type="button" class="concept-thumbnail" aria-label="Show headphones projection for image ranked 3" aria-pressed="false" data-projection="assets/supp-headphones-3-projection.webp" data-rank="3"><img src="assets/supp-headphones-3.webp" width="280" height="280" loading="lazy" alt="Headphones, ranked image 3"></button><button type="button" class="concept-thumbnail" aria-label="Show headphones projection for image ranked 7" aria-pressed="false" data-projection="assets/supp-headphones-7-projection.webp" data-rank="7"><img src="assets/supp-headphones-7.webp" width="280" height="280" loading="lazy" alt="Headphones, ranked image 7"></button><button type="button" class="concept-thumbnail" aria-label="Show headphones projection for image ranked 8" aria-pressed="false" data-projection="assets/supp-headphones-8-projection.webp" data-rank="8"><img src="assets/supp-headphones-8.webp" width="280" height="280" loading="lazy" alt="Headphones, ranked image 8"></button><button type="button" class="concept-thumbnail" aria-label="Show headphones projection for image ranked 10" aria-pressed="false" data-projection="assets/supp-headphones-10-projection.webp" data-rank="10"><img src="assets/supp-headphones-10.webp" width="280" height="280" loading="lazy" alt="Headphones, ranked image 10"></button></div></div>
+            <div><h4>Projection angle</h4><img class="concept-projection-image" src="assets/supp-headphones-1-projection.webp" width="351" height="351" alt="Plane token projections for headphones, image ranked 1"><span class="visually-hidden concept-gallery-status" aria-live="polite"></span></div>
+          </div>
+
+        </section></div>
+        </div>
+        <figcaption id="concept-evidence-caption" class="concept-evidence-header">
+          <p class="concept-evidence-guide"><strong>Individual operation subspaces are associated with nameable visual concepts.</strong> The two CLIP-B operations are shown through high-ranking images, top caption terms, and token projections. The line is associated with skyscrapers, consistent with terms such as <em>facade</em>, <em>glass</em>, and <em>building</em>; red and blue show positive and negative projections across the buildings and sky. The plane is associated with headphones, consistent with terms such as <em>ear</em>, <em>cups</em>, and <em>headband</em>; hue shows how projection angle varies across the headphones and surrounding image.</p>
+        </figcaption>
+      </figure>
+
+
+      <section class="remaining-study" id="head-topics" aria-labelledby="head-topics-title">
+        <h3 id="head-topics-title">From operations to attention-head topics</h3>
+        <p class="section-copy">Because elementary operations exactly reconstruct each head’s QK matrix, their natural-language descriptors offer a way to characterize the head’s QK computation. We combine these descriptors into <strong>topics</strong>, weighted lists of caption terms that summarize the visual content associated with the head. A topic is coherent when its highest-weighted terms describe a single identifiable theme. We use GPT-6 Luna <a class="citation" href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener">[OpenAI, 2026]</a> as an LLM-as-a-judge to assess topic coherence, applying the same procedure to ELPO and SVD topics.</p>
+        <div class="topics-evidence-grid">
+        <figure class="paper-figure remaining-paper-figure">
+          <div class="remaining-figure-scroll" role="region" tabindex="0" aria-label="Attention-head topic plots"><img src="assets/topics-results.png" width="2520" height="1063" loading="lazy" alt="ELPO head topics are more coherent than SVD topics across all six model families, with larger differences in deeper layers."></div>
+        <p class="figure-panels-hint">Scroll horizontally to view all panels.</p>
+          <figcaption>Percentage of attention-head topics whose highest-weighted terms describe a single identifiable theme, as judged by GPT-6 Luna. Thin lines show individual backbones; thick lines show family means.</figcaption>
+        </figure>
+        <div class="remaining-findings">
+          <p><strong>Elementary operations yield more coherent head topics.</strong> Averaged across the 14 models, ELPO achieves 67.5% coherence compared with 60.7% for SVD, a gain of 6.8 percentage points. The advantage holds in all 14 models and widens after the first layers.</p>
+
+        </div>
+        </div>
+      </section>
+
+      <section class="remaining-study explorer-section" id="explorer" aria-labelledby="explorer-title">
+        <div class="explorer-card">
+          <div class="explorer-copy">
+            <div class="explorer-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="15" y="4" width="7" height="7" rx="1"/><rect x="4" y="15" width="7" height="7" rx="1"/><circle cx="21" cy="21" r="6"/><path d="m25.5 25.5 4 4"/></svg></div>
+            <div class="explorer-heading"><h3 id="explorer-title">Model Explorer</h3><span id="explorer-access-status" class="explorer-access-status">Coming soon</span></div>
+            <p>Attention-head topics provide a way to navigate pretrained models by visual concept.</p>
+          </div>
+          <div class="explorer-access">
+            <button type="button" class="explorer-access-button" disabled aria-describedby="explorer-access-status">Access Model Explorer <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="wrap section revised-section adaptation-refined" id="adaptation" aria-labelledby="adaptation-title">
+      <div class="section-intro"><h2 id="adaptation-title">Adapt a model by rescaling its subspaces</h2></div>
+      <div class="section-copy">
+        <p>We have characterized the visual content associated with lines and planes through images whose tokens participate most strongly in them. We now ask whether rescaling token components along these lines and planes can refine the information encoded in tokens and adapt their representation to new tasks. We learn <strong>one scalar per operation</strong> while keeping the pretrained weights fixed.</p>
+      </div>
+      <figure class="adaptation-mechanism" aria-label="Rescaling token components along operation subspaces">
+        <div class="adaptation-mechanism-flow">
+          <div><svg class="adapt-token-glyph" viewBox="0 0 96 76" aria-hidden="true"><rect x="8" y="4" width="80" height="68" rx="6" class="token-outline"/><path class="token-track" d="M22 23h52"/><path class="token-line-component" d="M22 23h26"/><path class="token-track" d="M22 38h52"/><path class="token-plane-component" d="M22 38h50"/><path class="token-track" d="M22 53h52"/><path class="token-line-component" d="M22 53h40"/></svg><span>Token</span><small>Before the edit</small></div>
+          <span class="mechanism-arrow" aria-hidden="true">→</span>
+          <div class="mechanism-rescale"><svg class="adapt-scales-glyph" viewBox="0 0 96 76" aria-hidden="true"><path class="scale-track" d="M22 10v56M48 10v56M74 10v56"/><path class="mechanism-blue" d="M15 25h14M67 37h14"/><path class="mechanism-red" d="M41 51h14"/></svg><span>Learn a scale for each subspace</span><small>Strengthen or weaken its component</small></div>
+          <span class="mechanism-arrow" aria-hidden="true">→</span>
+          <div><svg class="adapt-token-glyph" viewBox="0 0 96 76" aria-hidden="true"><rect x="8" y="4" width="80" height="68" rx="6" class="token-outline"/><path class="token-track" d="M22 23h52"/><path class="token-line-component" d="M22 23h45"/><path class="token-track" d="M22 38h52"/><path class="token-plane-component" d="M22 38h28"/><path class="token-track" d="M22 53h52"/><path class="token-line-component" d="M22 53h40"/></svg><span>Adapted token</span><small>After the edit</small></div>
+        </div>
+
+      </figure>
+      <div class="adaptation-comparison-intro">
+        <div class="section-copy">
+          <p>We test these edits on texture (<strong>DTD</strong>), aircraft (<strong>FGVC Aircraft</strong>), and flower (<strong>Flowers102</strong>) classification. We compare ELPO with <strong>rank-one LoRA</strong> <a class="citation" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">[Hu et al., 2022]</a>, which updates the query projection or both query and key projections, and <strong>diagonal SVFT</strong> <a class="citation" href="https://arxiv.org/abs/2405.19597" target="_blank" rel="noopener">[Lingam et al., 2024]</a>, which tunes the singular values of the same projection matrices while keeping their singular vectors fixed. The comparison asks how much accuracy each method achieves for the same number of learned parameters. Budgets use <span class="math">b = number of layers × model width</span>.</p>
+        </div>
+      </div>
+      <div class="adaptation-evidence-grid">
+        <figure class="paper-figure remaining-paper-figure adaptation-paper-figure">
+        <div class="remaining-figure-scroll" role="region" tabindex="0" aria-label="Adaptation accuracy plots"><img src="assets/adaptation-results.png" width="2477" height="813" loading="lazy" alt="Mean test accuracy versus trainable parameters on DTD, FGVC Aircraft, and Flowers102. ELPO line edits outperform SVFT and LoRA at the same budget; ELPO plane edits use half the smallest LoRA budget."></div>
+        <p class="figure-panels-hint">Scroll horizontally to view all panels.</p>
+        <figcaption>Test accuracy averaged across the 14 backbones, versus trainable parameters. Q and K denote query and key projections.</figcaption>
+      </figure>
+      <div class="adaptation-takeaway section-copy">
+        <p><strong>Elementary operations enable parameter-efficient adaptation.</strong> At the same budget of 2<i>b</i>, line edits outperform both SVFT and LoRA on all three datasets. With half that budget, plane edits outperform SVFT on every dataset and match or exceed LoRA on DTD and Flowers102. Adapting lines and planes together (3<i>b</i>) further improves accuracy, surpassing LoRA with 4<i>b</i> parameters on DTD.</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="wrap section revised-section" id="tool" aria-labelledby="tool-title">
+      <div class="section-intro">
+        <h2 id="tool-title"><span class="software-character" aria-hidden="true">&lt;/&gt;</span><span>Software</span><span class="release-status">Coming soon</span></h2>
+        <p><strong>A shared reference for reproducible attention research.</strong> We will release a Python package providing an API, a CLI, and a common checkpoint format for ELPO and SVD decompositions. By sharing the same decomposed checkpoints, researchers can refer to the same individual operations, reproduce their responses, and build on findings across studies.</p>
+      </div>
+      <div class="operation-reference">
+        <div class="operation-reference-example">
+          <span class="operation-reference-model">CLIP-B checkpoint</span>
+          <code class="operation-reference-code"><span>L9</span><span>H1</span><span>L4</span></code>
+          <div class="operation-reference-labels"><span>Layer 9</span><span>Head 1</span><span>Line 4</span></div>
+        </div>
+        <div class="operation-reference-copy">
+          <h3>Refer to the same operation across studies</h3>
+          <p>An address identifies an operation by its layer, attention head, and line or plane index within a specified checkpoint. Released checkpoints will provide a common reference for reproducing and comparing analyses of individual operations.</p>
+        </div>
+      </div>
+      <p class="software-scope">The package supports decomposing models, inspecting operation responses, and ranking images by their participation in operation subspaces. Decomposed checkpoints for all 14 backbones studied in the paper will be released on Hugging Face, ready to load with the package.</p>
+    </section>
+    <section class="wrap section revised-section citation-section" id="citation" aria-labelledby="citation-title">
+      <div class="section-intro"><h2 id="citation-title">Cite our work</h2></div>
+      <div class="citation-placeholder">
+        <pre aria-label="BibTeX citation"><code>@misc{chinello2026relationalgeometryattention,
+  title={The Relational Geometry of Attention},
+  author={Federico Chinello and Francesco Gentile and Lorenzo Vaquero and Elisa Ricci},
+  year={2026},
+  eprint={2612.08331},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.08331}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
