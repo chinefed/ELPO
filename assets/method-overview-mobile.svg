@@ -71,5 +71,5 @@
   <text x="255" y="1083" text-anchor="middle" class="label">EXACT WEIGHTED SUM</text>
   <text x="255" y="1125" text-anchor="middle" class="math">x<tspan baseline-shift="super" font-size="20">⊤</tspan>W<tspan baseline-shift="sub" font-size="20">QK</tspan>y = <tspan fill="#1f77b4">∑ᵢ λᵢ φ<tspan baseline-shift="sub" font-size="20">Lᵢ</tspan>(x, y)</tspan></text>
   <text x="255" y="1164" text-anchor="middle" class="math"><tspan fill="#d62728">+ ∑<tspan dx="-6.69">ⱼ</tspan><tspan dx="-6.69"> </tspan>μ<tspan dx="-8.08">ⱼ</tspan><tspan dx="-6.69"> </tspan>φ<tspan baseline-shift="sub" font-size="20">P<tspan dx="-5.06">ⱼ</tspan></tspan><tspan dx="-4.47">(x, y)</tspan></tspan></text>
-  <text x="255" y="1225" text-anchor="middle" class="small" font-size="13">Exact reconstruction of QK bilinear interactions. Data-free, training-free.</text>
+  <text x="255" y="1208" text-anchor="middle" class="small" style="font-size:18px"><tspan x="255">Exact reconstruction of QK bilinear interactions.</tspan><tspan x="255" dy="27">Data-free, training-free.</tspan></text>
 </svg>

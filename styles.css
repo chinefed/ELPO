@@ -1290,12 +1290,18 @@ a.resource-badge:hover {
     gap: 14px;
   }
   .enable-applications a {
+    display: flow-root;
     padding: 20px;
   }
   .enable-card-art {
     float: left;
     width: 105px;
     margin-right: 20px;
+  }
+  .enable-concepts {
+    height: auto;
+    min-height: 64px;
+    align-content: flex-start;
   }
   .enable-applications h3 {
     margin-top: 0;
